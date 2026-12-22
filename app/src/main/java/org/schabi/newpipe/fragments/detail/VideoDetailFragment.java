@@ -74,6 +74,7 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.tabs.TabLayout;
 
 import org.schabi.newpipe.App;
+import org.schabi.newpipe.MainActivity;
 import org.schabi.newpipe.R;
 import org.schabi.newpipe.database.stream.model.StreamEntity;
 import org.schabi.newpipe.databinding.FragmentVideoDetailBinding;
@@ -102,6 +103,7 @@ import org.schabi.newpipe.ktx.AnimationType;
 import org.schabi.newpipe.local.dialog.PlaylistDialog;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
 import org.schabi.newpipe.local.playlist.LocalPlaylistFragment;
+import org.schabi.newpipe.local.subscription.SubscriptionsImportFragment;
 import org.schabi.newpipe.player.Player;
 import org.schabi.newpipe.player.PlayerIntentType;
 import org.schabi.newpipe.player.PlayerService;
@@ -254,6 +256,8 @@ public final class VideoDetailFragment
     /** Pagina tutta insieme come su YouTube; null sui tablet in orizzontale (hanno le schede). */
     @Nullable
     private VideoPagePanels panels;
+    /** Chiesto col tasto "video prima": parte appena caricato, anche senza autoplay. */
+    private boolean playOnceLoaded = false;
     /** La luce del colore del video dietro la pagina (modalità ambient di YouTube). */
     @Nullable
     private AmbientGlow ambientGlow;
@@ -643,9 +647,12 @@ public final class VideoDetailFragment
                 toggleTitleAndSecondaryControls();
             }
         });
-        // la riga sotto il titolo ("...altro") apre la descrizione
-        binding.detailMetaRow.setOnClickListener(v ->
-                binding.detailDescriptionBox.performClick());
+        // la riga sotto il titolo ("...altro") apre la descrizione lì sotto
+        binding.detailMetaRow.setOnClickListener(v -> {
+            if (panels != null) {
+                panels.toggleDescription();
+            }
+        });
         binding.detailControlsOpenInBrowser.setOnClickListener(makeOnClickListener(info ->
                 ShareUtils.openUrlInBrowser(requireContext(), info.getUrl())));
         binding.detailControlsPlayWithKodi.setOnClickListener(makeOnClickListener(info ->
@@ -665,7 +672,8 @@ public final class VideoDetailFragment
         binding.overlayPlayQueueButton.setOnClickListener(v -> openPlayQueue(requireContext()));
         // finestrella: toccandola torna grande, i suoi tasti fanno come quelli della striscia
         binding.miniWindow.setOnClickListener(overlayListener);
-        binding.miniWindowClose.setOnClickListener(v -> binding.overlayCloseButton.performClick());
+        binding.miniWindowPrevious.setOnClickListener(v -> playPreviousVideo());
+        binding.miniWindowNext.setOnClickListener(v -> playNextVideo());
         binding.miniWindowPlay.setOnClickListener(v ->
                 binding.overlayPlayPauseButton.performClick());
         binding.overlayPlayPauseButton.setOnClickListener(v -> {
@@ -1074,9 +1082,12 @@ public final class VideoDetailFragment
                             }
                         }
 
-                        if (isAutoplayEnabled() || forceFullscreen) {
+                        if (playOnceLoaded) {
+                            openVideoPlayer(false);
+                        } else if (isAutoplayEnabled() || forceFullscreen) {
                             openVideoPlayerAutoFullscreen();
                         }
+                        playOnceLoaded = false;
                     }
                 }, throwable -> showError(new ErrorInfo(throwable, UserAction.REQUESTED_STREAM,
                         url == null ? "no url" : url, serviceId, url)));
@@ -2705,7 +2716,8 @@ public final class VideoDetailFragment
         final ViewGroup holder = requireActivity().findViewById(R.id.fragment_holder);
         final int gap = DeviceUtils.dpToPx(8, requireContext());
         // con la barra sospesa il mini-player le sta sopra e le liste gli passano dietro;
-        // nelle altre pagine si stacca solo un po' dal fondo
+        // nelle altre pagine si stacca solo un po' dal fondo, e le liste gli passano dietro
+        // lo stesso (accorciando la pagina resterebbe una banda nera)
         final Fragment page = requireActivity().getSupportFragmentManager()
                 .findFragmentById(R.id.fragment_holder);
         final int barSpace = page instanceof MainFragment
@@ -2717,8 +2729,14 @@ public final class VideoDetailFragment
         if (floatingMiniPlayer != null) {
             floatingMiniPlayer.setLift(barSpace > 0 ? barSpace : gap);
         }
+        final boolean listsBehind = page != null && !(page instanceof MainFragment)
+                && !(page instanceof SubscriptionsImportFragment); // non ha liste
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).setMiniPlayerSpace(
+                    showMore || !listsBehind ? 0 : peekHeight + gap);
+        }
         final int newBottomPadding;
-        if (showMore || barSpace > 0) {
+        if (showMore || barSpace > 0 || listsBehind) {
             newBottomPadding = 0;
         } else {
             newBottomPadding = peekHeight + gap;
@@ -2858,6 +2876,7 @@ public final class VideoDetailFragment
             // binding is null when rotating the device...
             binding.overlayPlayQueueButton.setVisibility(
                     isPlayQueueEmpty ? View.GONE : View.VISIBLE);
+            updateMiniWindowSkipButtons();
         }
     }
 
@@ -2876,6 +2895,70 @@ public final class VideoDetailFragment
                 : R.drawable.ic_play_arrow;
         binding.overlayPlayPauseButton.setImageResource(drawable);
         binding.miniWindowPlay.setImageResource(drawable);
+        updateMiniWindowSkipButtons();
+    }
+
+    /*//////////////////////////////////////////////////////////////////////////
+    // Video prima e dopo, dalla finestrella
+    //////////////////////////////////////////////////////////////////////////*/
+
+    @Nullable
+    private PlayQueue playingQueue() {
+        final PlayQueue queue = isPlayerAvailable() ? player.getPlayQueue() : null;
+        return queue == null || queue.isEmpty() ? null : queue;
+    }
+
+    /** Il video prima: quello della coda o, all'inizio della coda, quello aperto prima. */
+    private void playPreviousVideo() {
+        final PlayQueue queue = playingQueue();
+        if (queue != null && queue.getIndex() > 0) {
+            player.selectQueueItem(queue.getItem(queue.getIndex() - 1));
+        } else if (stack.size() > 1) {
+            stack.pop();
+            setupFromHistoryItem(Objects.requireNonNull(stack.peek()));
+            playOnceLoaded = true;
+        }
+        updateMiniWindowSkipButtons();
+    }
+
+    /** Il video dopo: quello della coda o, se la coda è finita, il primo dei correlati. */
+    private void playNextVideo() {
+        final PlayQueue queue = playingQueue();
+        if (queue == null) {
+            return;
+        }
+        if (queue.getIndex() >= queue.size() - 1) {
+            final PlayQueue related = relatedQueue(queue);
+            if (related == null) {
+                return;
+            }
+            queue.append(related.getStreams());
+        }
+        player.playNext();
+        updateMiniWindowSkipButtons();
+    }
+
+    @Nullable
+    private PlayQueue relatedQueue(@NonNull final PlayQueue queue) {
+        return currentInfo == null ? null
+                : PlayerHelper.autoQueueOf(currentInfo, queue.getStreams());
+    }
+
+    // spenti quando non c'è niente prima o dopo
+    private void updateMiniWindowSkipButtons() {
+        if (binding == null) {
+            return;
+        }
+        final PlayQueue queue = playingQueue();
+        setSkipEnabled(binding.miniWindowPrevious,
+                (queue != null && queue.getIndex() > 0) || stack.size() > 1);
+        setSkipEnabled(binding.miniWindowNext, queue != null
+                && (queue.getIndex() < queue.size() - 1 || relatedQueue(queue) != null));
+    }
+
+    private static void setSkipEnabled(@NonNull final View button, final boolean enabled) {
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? 1f : 0.35f);
     }
 
     private void setOverlayLook(final AppBarLayout appBar,

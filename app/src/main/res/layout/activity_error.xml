@@ -26,114 +26,97 @@
             android:paddingRight="@dimen/activity_horizontal_margin"
             android:paddingBottom="@dimen/activity_vertical_margin">
 
+            <!-- cos'è successo, in due parole -->
             <org.schabi.newpipe.views.NewPipeTextView
                 android:id="@+id/errorSorryView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/sorry_string"
-                android:textAppearance="?android:attr/textAppearanceLarge"
+                android:text="@string/vt_err_title"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <org.schabi.newpipe.views.NewPipeTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/what_happened_headline"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <org.schabi.newpipe.views.NewPipeTextView
                 android:id="@+id/errorMessageView"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/info_labels"
-                android:textColor="?attr/colorAccent" />
+                android:layout_marginTop="8dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="15sp" />
 
             <org.schabi.newpipe.views.NewPipeTextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/what_device_headline"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/vt_err_info"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <LinearLayout
+                android:id="@+id/errorInfoRows"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal">
-
-                <org.schabi.newpipe.views.NewPipeTextView
-                    android:id="@+id/errorInfoLabelsView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/info_labels"
-                    android:textColor="?attr/colorAccent" />
-
-                <HorizontalScrollView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:paddingLeft="16dp">
-
-                    <org.schabi.newpipe.views.NewPipeTextView
-                        android:id="@+id/errorInfosView"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-
-                </HorizontalScrollView>
-
-            </LinearLayout>
+                android:orientation="vertical" />
 
             <org.schabi.newpipe.views.NewPipeTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/error_details_headline"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
-
-            <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center">
-
-                <org.schabi.newpipe.views.NewPipeTextView
-                    android:id="@+id/errorView"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textIsSelectable="true"
-                    android:typeface="monospace" />
-            </HorizontalScrollView>
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/vt_err_steps"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
 
             <org.schabi.newpipe.views.NewPipeTextView
-                android:layout_width="wrap_content"
+                android:id="@+id/errorView"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="@dimen/activity_vertical_margin"
-                android:text="@string/your_comment"
-                android:textAppearance="?android:attr/textAppearanceMedium" />
+                android:lineSpacingExtra="5dp"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textIsSelectable="true"
+                android:textSize="14sp" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="26dp"
+                android:layout_marginBottom="6dp"
+                android:text="@string/vt_err_report"
+                android:textColor="?android:attr/textColorPrimary"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+
+            <org.schabi.newpipe.views.NewPipeTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/vt_err_report_note"
+                android:textColor="?android:attr/textColorSecondary"
+                android:textSize="13sp" />
 
             <org.schabi.newpipe.views.NewPipeEditText
                 android:id="@+id/errorCommentBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:inputType="" />
+                android:layout_marginTop="6dp"
+                android:layout_marginBottom="6dp"
+                android:hint="@string/vt_err_comment"
+                android:inputType="textMultiLine|textCapSentences"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/errorReportCopyButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/vt_err_copy" />
 
             <Button
                 android:id="@+id/errorReportEmailButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="@string/error_report_button_text" />
-
-            <org.schabi.newpipe.views.NewPipeTextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:layout_marginBottom="5dp"
-                android:text="@string/error_report_open_github_notice"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/errorReportCopyButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/copy_for_github" />
 
             <Button
                 android:id="@+id/errorReportGitHubButton"

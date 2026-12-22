@@ -60,7 +60,7 @@ import java.util.List;
 
 public class MainFragment extends BaseFragment implements TabLayout.OnTabSelectedListener {
     /** Altezza della barra sospesa in basso, in dp. */
-    private static final int VETRO_BAR_HEIGHT_DP = 56;
+    private static final int VETRO_BAR_HEIGHT_DP = 70;
 
     /** La campanella in alto coi video nuovi dei canali seguiti. */
     @Nullable
@@ -340,7 +340,7 @@ public class MainFragment extends BaseFragment implements TabLayout.OnTabSelecte
             // scheda scelta bianca, le altre attenuate
             final int margin = DeviceUtils.dpToPx(12, requireContext());
             tabParams.setMargins(margin, 0, margin, margin);
-            // più sottile di quella di serie (72dp con icona e nome): scelta di Matt
+            // bella piena, con icone e nomi grandi: scelta di Matt
             tabParams.height = DeviceUtils.dpToPx(VETRO_BAR_HEIGHT_DP, requireContext());
             pagerParams.removeRule(ABOVE);
             tabLayout.setLayoutParams(tabParams);

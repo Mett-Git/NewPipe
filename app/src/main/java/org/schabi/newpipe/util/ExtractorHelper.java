@@ -133,7 +133,8 @@ public final class ExtractorHelper {
         return checkCache(forceLoad, serviceId,
                 listLinkHandler.getUrl(), InfoCache.Type.CHANNEL_TAB,
                 Single.fromCallable(() ->
-                        ChannelTabInfo.getInfo(NewPipe.getService(serviceId), listLinkHandler)));
+                        ChannelTabInfo.getInfo(NewPipe.getService(serviceId), listLinkHandler)))
+                .doOnSuccess(info -> VetroShorts.remember(info.getRelatedItems()));
     }
 
     public static Single<InfoItemsPage<InfoItem>> getMoreChannelTabItems(

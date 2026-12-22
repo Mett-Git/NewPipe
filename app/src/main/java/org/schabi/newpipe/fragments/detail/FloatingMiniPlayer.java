@@ -32,8 +32,7 @@ final class FloatingMiniPlayer implements MiniPlayerRoot.WindowDragListener {
     private final View video;
     private final View overlay;
     private final View windowControls;
-    private final View closeButton;
-    private final View playButton;
+    private final View windowButtons;
     private final int stripHeight;
     private final float margin;
     private final float radius;
@@ -49,7 +48,7 @@ final class FloatingMiniPlayer implements MiniPlayerRoot.WindowDragListener {
      * @param behavior       chi fa scorrere la pagina
      * @param video          il riquadro del video in cima alla pagina
      * @param overlay        la striscia del mini-player di NewPipe
-     * @param windowControls tasti della finestrella (chiudi e play/pausa al centro)
+     * @param windowControls tasti della finestrella (prima, play/pausa, dopo)
      * @param stripHeight    altezza della striscia
      */
     @SuppressWarnings("checkstyle:ParameterNumber")
@@ -63,8 +62,7 @@ final class FloatingMiniPlayer implements MiniPlayerRoot.WindowDragListener {
         this.video = video;
         this.overlay = overlay;
         this.windowControls = windowControls;
-        this.closeButton = windowControls.findViewById(R.id.mini_window_close);
-        this.playButton = windowControls.findViewById(R.id.mini_window_play);
+        this.windowButtons = windowControls.findViewById(R.id.mini_window_buttons);
         this.stripHeight = stripHeight;
         margin = DeviceUtils.dpToPx(10, sheet.getContext());
         radius = DeviceUtils.dpToPx(window ? 12 : 16, sheet.getContext());
@@ -171,17 +169,8 @@ final class FloatingMiniPlayer implements MiniPlayerRoot.WindowDragListener {
             windowControls.getLayoutParams().height = videoHeight();
             windowControls.requestLayout();
         }
-        for (final View button : new View[]{closeButton, playButton}) {
-            if (button != null) {
-                button.setScaleX(1f / scale);
-                button.setScaleY(1f / scale);
-            }
-        }
-        if (closeButton != null) {
-            // ingrandito dall'angolo in alto a destra, non dal centro
-            closeButton.setPivotX(closeButton.getWidth());
-            closeButton.setPivotY(0f);
-        }
+        windowButtons.setScaleX(1f / scale);
+        windowButtons.setScaleY(1f / scale);
     }
 
     /** Video ridotto chiuso o pagina distrutta: non deve restare niente spostato o ritagliato. */

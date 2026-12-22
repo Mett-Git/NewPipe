@@ -187,12 +187,12 @@ class ErrorInfo private constructor(
                         cause is HttpDataSource.InvalidResponseCodeException -> {
                             if (cause.responseCode == 403) {
                                 if (serviceId == YouTube.serviceId) {
-                                    ErrorMessage(R.string.youtube_player_http_403)
+                                    ErrorMessage(R.string.vt_msg_refused)
                                 } else {
-                                    ErrorMessage(R.string.player_http_403)
+                                    ErrorMessage(R.string.vt_msg_refused)
                                 }
                             } else {
-                                ErrorMessage(R.string.player_http_invalid_status, cause.responseCode.toString())
+                                ErrorMessage(R.string.vt_msg_site_answer, cause.responseCode.toString())
                             }
                         }
 
@@ -200,13 +200,13 @@ class ErrorInfo private constructor(
                             getMessage(throwable, action, serviceId)
 
                         throwable.type == ExoPlaybackException.TYPE_SOURCE ->
-                            ErrorMessage(R.string.player_stream_failure)
+                            ErrorMessage(R.string.vt_msg_no_stream)
 
                         throwable.type == ExoPlaybackException.TYPE_UNEXPECTED ->
-                            ErrorMessage(R.string.player_recoverable_failure)
+                            ErrorMessage(R.string.vt_msg_player_retry)
 
                         else ->
-                            ErrorMessage(R.string.player_unrecoverable_failure)
+                            ErrorMessage(R.string.vt_msg_player)
                     }
                 }
 
@@ -214,7 +214,7 @@ class ErrorInfo private constructor(
                     getMessage(throwable.cause, action, serviceId)
 
                 throwable is PlaybackResolver.ResolverException ->
-                    ErrorMessage(R.string.player_stream_failure)
+                    ErrorMessage(R.string.vt_msg_no_stream)
 
                 // content not available exceptions
                 throwable is AccountTerminatedException ->
@@ -252,7 +252,7 @@ class ErrorInfo private constructor(
 
                 throwable is SignInConfirmNotBotException ->
                     ErrorMessage(
-                        R.string.sign_in_confirm_not_bot_error,
+                        R.string.vt_msg_robot,
                         getServiceName(serviceId),
                         YOUTUBE_IP_BAN_FAQ_URL
                     )
@@ -266,20 +266,20 @@ class ErrorInfo private constructor(
 
                 // ReCaptchas will be handled in a special way anyway
                 throwable is ReCaptchaException ->
-                    ErrorMessage(R.string.recaptcha_request_toast)
+                    ErrorMessage(R.string.vt_msg_recaptcha)
 
                 // test this at the end as many exceptions could be a subclass of IOException
                 throwable != null && throwable.isNetworkRelated ->
-                    ErrorMessage(R.string.network_error)
+                    ErrorMessage(R.string.vt_msg_network)
 
                 // an extraction exception unrelated to the network
                 // is likely an issue with parsing the website
                 throwable is ExtractionException ->
-                    ErrorMessage(R.string.parsing_error)
+                    ErrorMessage(R.string.vt_msg_reading)
 
                 // user actions (in case the exception is null or unrecognizable)
                 action == UserAction.UI_ERROR ->
-                    ErrorMessage(R.string.app_ui_crash)
+                    ErrorMessage(R.string.vt_msg_crash)
 
                 action == UserAction.REQUESTED_COMMENTS ->
                     ErrorMessage(R.string.error_unable_to_load_comments)

@@ -34,6 +34,7 @@ import org.schabi.newpipe.util.ExtractorHelper.getChannelInfo
 import org.schabi.newpipe.util.ExtractorHelper.getChannelTab
 import org.schabi.newpipe.util.ExtractorHelper.getMoreChannelTabItems
 import org.schabi.newpipe.util.RestrictedVideos
+import org.schabi.newpipe.util.VetroShorts
 
 class FeedLoadManager(private val context: Context) {
 
@@ -301,6 +302,7 @@ class FeedLoadManager(private val context: Context) {
 
                                 feedDatabaseManager.upsertAll(info.uid, info.streams)
                                 RestrictedVideos.remember(context, info.streams)
+                                VetroShorts.remember(info.streams)
                                 subscriptionManager.updateFromInfo(info)
 
                                 if (info.errors.isNotEmpty()) {

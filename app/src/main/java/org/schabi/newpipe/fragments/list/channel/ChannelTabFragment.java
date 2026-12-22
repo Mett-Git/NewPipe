@@ -8,6 +8,8 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.GridLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.evernote.android.state.State;
 
@@ -17,6 +19,7 @@ import org.schabi.newpipe.error.UserAction;
 import org.schabi.newpipe.extractor.InfoItem;
 import org.schabi.newpipe.extractor.ListExtractor;
 import org.schabi.newpipe.extractor.channel.tabs.ChannelTabInfo;
+import org.schabi.newpipe.extractor.channel.tabs.ChannelTabs;
 import org.schabi.newpipe.extractor.exceptions.ParsingException;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandler;
 import org.schabi.newpipe.extractor.linkhandler.ListLinkHandlerFactory;
@@ -24,6 +27,7 @@ import org.schabi.newpipe.extractor.linkhandler.ReadyChannelTabListLinkHandler;
 import org.schabi.newpipe.extractor.stream.StreamInfoItem;
 import org.schabi.newpipe.fragments.list.BaseListInfoFragment;
 import org.schabi.newpipe.fragments.list.playlist.PlaylistControlViewHolder;
+import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.player.playqueue.ChannelTabPlayQueue;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.util.ChannelTabHelper;
@@ -84,7 +88,30 @@ public class ChannelTabFragment extends BaseListInfoFragment<InfoItem, ChannelTa
     public View onCreateView(@NonNull final LayoutInflater inflater,
                              @Nullable final ViewGroup container,
                              @Nullable final Bundle savedInstanceState) {
+        infoListAdapter.setShortsGrid(isShortsTab());
         return inflater.inflate(R.layout.fragment_channel_tab, container, false);
+    }
+
+    // gli Shorts si vedono verticali, due per riga (di più sui tablet)
+    private boolean isShortsTab() {
+        return tabHandler != null
+                && tabHandler.getContentFilters().contains(ChannelTabs.SHORTS);
+    }
+
+    @Override
+    protected ItemViewMode getItemViewMode() {
+        return isShortsTab() ? ItemViewMode.GRID : super.getItemViewMode();
+    }
+
+    @Override
+    protected RecyclerView.LayoutManager getGridLayoutManager() {
+        if (!isShortsTab()) {
+            return super.getGridLayoutManager();
+        }
+        final int spans = Math.max(2, getResources().getConfiguration().screenWidthDp / 200);
+        final GridLayoutManager manager = new GridLayoutManager(activity, spans);
+        manager.setSpanSizeLookup(infoListAdapter.getSpanSizeLookup(spans));
+        return manager;
     }
 
     @Override

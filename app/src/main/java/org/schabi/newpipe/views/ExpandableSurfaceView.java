@@ -30,10 +30,12 @@ public class ExpandableSurfaceView extends SurfaceView {
 
         int width = MeasureSpec.getSize(widthMeasureSpec);
         final boolean verticalVideo = videoAspectRatio < 1;
-        // Use maxHeight only on non-fit resize mode and in vertical videos
-        int height = maxHeight != 0
-                && resizeMode != RESIZE_MODE_FIT
-                && verticalVideo ? maxHeight : baseHeight;
+        // Use maxHeight only in vertical videos
+        int height = maxHeight != 0 && verticalVideo ? maxHeight : baseHeight;
+        if (verticalVideo && resizeMode == RESIZE_MODE_FIT) {
+            // Shorts e video verticali: alti quanto serve, invece che piccoli fra due bande nere
+            height = Math.max(baseHeight, Math.min(height, (int) (width / videoAspectRatio)));
+        }
 
         if (width == 0 || height == 0) {
             return;
@@ -74,7 +76,7 @@ public class ExpandableSurfaceView extends SurfaceView {
 
     /**
      * @param base The height that will be used in every resize mode as a minimum height
-     * @param max  The max height for vertical videos in non-FIT resize modes
+     * @param max  The max height for vertical videos
      */
     public void setHeights(final int base, final int max) {
         if (baseHeight == base && maxHeight == max) {

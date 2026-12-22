@@ -262,6 +262,38 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
+                    <!-- DESCRIZIONE: si apre qui sotto con "...altro" -->
+                    <LinearLayout
+                        android:id="@+id/detail_description_box"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginTop="8dp"
+                        android:layout_marginEnd="16dp"
+                        android:orientation="vertical"
+                        android:visibility="gone"
+                        tools:visibility="visible">
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_description_preview"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="14sp"
+                            tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed a ultricies ex." />
+
+                        <org.schabi.newpipe.views.NewPipeTextView
+                            android:id="@+id/detail_description_details"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?attr/selectableItemBackground"
+                            android:paddingVertical="8dp"
+                            android:text="@string/vt_more_details"
+                            android:textColor="?android:attr/textColorPrimary"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
                     <!-- CANALE + ISCRIVITI -->
                     <LinearLayout
                         android:id="@+id/detail_root"
@@ -588,46 +620,6 @@
                         </LinearLayout>
                     </HorizontalScrollView>
 
-                    <!-- DESCRIZIONE: riquadro che si apre toccandolo -->
-                    <LinearLayout
-                        android:id="@+id/detail_description_box"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:layout_marginTop="12dp"
-                        android:layout_marginEnd="12dp"
-                        android:background="@drawable/vetro_box"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:orientation="vertical"
-                        android:paddingStart="14dp"
-                        android:paddingTop="10dp"
-                        android:paddingEnd="14dp"
-                        android:paddingBottom="11dp"
-                        android:stateListAnimator="@animator/vetro_press_soft"
-                        android:visibility="gone"
-                        tools:visibility="visible">
-
-                        <org.schabi.newpipe.views.NewPipeTextView
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/description_tab_description"
-                            android:textColor="?android:attr/textColorPrimary"
-                            android:textSize="14sp"
-                            android:textStyle="bold" />
-
-                        <org.schabi.newpipe.views.NewPipeTextView
-                            android:id="@+id/detail_description_preview"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="3dp"
-                            android:ellipsize="end"
-                            android:maxLines="2"
-                            android:textColor="?android:attr/textColorSecondary"
-                            android:textSize="13sp"
-                            tools:text="Lorem ipsum dolor sit amet, consectetur adipiscing elit sed a ultricies ex." />
-                    </LinearLayout>
-
                     <!-- COMMENTI: riquadro col primo commento, si apre toccandolo -->
                     <LinearLayout
                         android:id="@+id/detail_comments_box"
@@ -671,36 +663,24 @@
                                 tools:text="1,2 mila" />
                         </LinearLayout>
 
-                        <LinearLayout
+                        <!-- due commenti sovrapposti: ogni 10 secondi uno esce in alto e
+                             l'altro entra dal basso -->
+                        <FrameLayout
                             android:id="@+id/detail_comment_preview"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="7dp"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
                             android:visibility="gone"
                             tools:visibility="visible">
 
-                            <com.google.android.material.imageview.ShapeableImageView
-                                android:id="@+id/detail_comment_avatar"
-                                android:layout_width="24dp"
-                                android:layout_height="24dp"
-                                android:importantForAccessibility="no"
-                                android:src="@drawable/placeholder_person"
-                                app:shapeAppearance="@style/CircularImageView" />
+                            <include
+                                android:id="@+id/detail_comment_first"
+                                layout="@layout/vetro_comment_preview" />
 
-                            <org.schabi.newpipe.views.NewPipeTextView
-                                android:id="@+id/detail_comment_text"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="9dp"
-                                android:layout_weight="1"
-                                android:ellipsize="end"
-                                android:maxLines="2"
-                                android:textColor="?android:attr/textColorPrimary"
-                                android:textSize="13sp"
-                                tools:text="Il pezzo sul mercato di Bangkok mi ha fatto venire una fame incredibile" />
-                        </LinearLayout>
+                            <include
+                                android:id="@+id/detail_comment_second"
+                                layout="@layout/vetro_comment_preview" />
+                        </FrameLayout>
                     </LinearLayout>
 
                     <View
@@ -893,7 +873,8 @@
 
     </RelativeLayout>
 
-    <!-- video ridotto a finestrella: chiudi in alto a destra, play/pausa al centro.
+    <!-- video ridotto a finestrella: play/pausa al centro, video prima e dopo ai lati
+         (si chiude trascinandolo via).
          Sta dentro la pagina rimpicciolita: FloatingMiniPlayer ingrandisce i tasti
          quanto la pagina viene ridotta, così restano della loro grandezza -->
     <FrameLayout
@@ -905,28 +886,47 @@
         android:focusable="true"
         android:visibility="gone">
 
-        <ImageButton
-            android:id="@+id/mini_window_close"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_gravity="top|end"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/close"
-            android:scaleType="center"
-            android:src="@drawable/ic_close"
-            app:tint="@android:color/white" />
-
-        <ImageButton
-            android:id="@+id/mini_window_play"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+        <LinearLayout
+            android:id="@+id/mini_window_buttons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="@string/play"
-            android:scaleType="fitCenter"
-            android:padding="8dp"
-            android:src="@drawable/ic_pause"
-            app:tint="@android:color/white" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/mini_window_previous"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/previous_stream"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_previous"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/mini_window_play"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/play"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_pause"
+                app:tint="@android:color/white" />
+
+            <ImageButton
+                android:id="@+id/mini_window_next"
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/next_stream"
+                android:padding="8dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_next"
+                app:tint="@android:color/white" />
+        </LinearLayout>
 
     </FrameLayout>
 

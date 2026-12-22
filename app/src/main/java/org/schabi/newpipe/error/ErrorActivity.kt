@@ -12,6 +12,7 @@ import android.os.Bundle
 import android.util.Log
 import android.view.Menu
 import android.view.MenuItem
+import androidx.annotation.StringRes
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
@@ -19,9 +20,12 @@ import androidx.core.net.toUri
 import com.grack.nanojson.JsonWriter
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import org.schabi.newpipe.BuildConfig
 import org.schabi.newpipe.R
 import org.schabi.newpipe.databinding.ActivityErrorBinding
+import org.schabi.newpipe.databinding.VetroErrorRowBinding
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.ThemeHelper
 import org.schabi.newpipe.util.external_communication.ShareUtils
@@ -82,8 +86,6 @@ class ErrorActivity : AppCompatActivity() {
 
         errorInfo = IntentCompat.getParcelableExtra(intent, ERROR_INFO, ErrorInfo::class.java)!!
 
-        // important add guru meditation
-        addGuruMeditation()
         // print current time, as zoned ISO8601 timestamp
         currentTimeStamp = ZonedDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)
 
@@ -100,9 +102,10 @@ class ErrorActivity : AppCompatActivity() {
         }
 
         // normal bugreport
-        buildInfo(errorInfo)
+        showInfo(errorInfo)
         binding.errorMessageView.setTextWithLinks(errorInfo.getMessage(this))
-        binding.errorView.text = formErrorText(errorInfo.stackTraces)
+        binding.errorView.text = PlainError.steps(this, errorInfo.stackTraces)
+            .joinToString("\n") { "• $it" }
 
         // print stack trace once again for debugging:
         errorInfo.stackTraces.forEach { Log.e(TAG, it) }
@@ -158,26 +161,32 @@ class ErrorActivity : AppCompatActivity() {
             .show()
     }
 
-    private fun formErrorText(stacktrace: Array<String>): String {
-        val separator = "-------------------------------------"
-        return stacktrace.joinToString(separator + "\n", separator + "\n", separator)
+    // quello che si vede: in parole normali, senza sigle (quelle stanno in ciò che si copia)
+    private fun showInfo(info: ErrorInfo) {
+        addRow(R.string.vt_err_row_doing, getString(PlainError.action(info.userAction)))
+        if (info.getServiceName() != ErrorInfo.SERVICE_NONE) {
+            addRow(R.string.vt_err_row_site, info.getServiceName())
+        }
+        PlainError.link(info.request)?.let { addRow(R.string.vt_err_row_link, it) }
+
+        val locale = Localization.getAppLocale()
+        val whenShown = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.LONG, FormatStyle.SHORT)
+            .withLocale(locale)
+        addRow(R.string.vt_err_row_when, ZonedDateTime.parse(currentTimeStamp).format(whenShown))
+        addRow(R.string.vt_err_row_version, BuildConfig.VERSION_NAME)
+        val brand = Build.MANUFACTURER.replaceFirstChar { it.titlecase(locale) }
+        addRow(R.string.vt_err_row_phone, "$brand, Android ${Build.VERSION.RELEASE}")
+
+        val language = Locale.forLanguageTag(contentLanguageString).getDisplayLanguage(locale)
+        val country = Locale.Builder().setRegion(contentCountryString).build()
+            .getDisplayCountry(locale)
+        addRow(R.string.vt_err_row_language, "$language, $country")
     }
 
-    private fun buildInfo(info: ErrorInfo) {
-        binding.errorInfoLabelsView.text = getString(R.string.info_labels)
-
-        val text = info.userAction.message + "\n" +
-            info.request + "\n" +
-            contentLanguageString + "\n" +
-            contentCountryString + "\n" +
-            appLanguage + "\n" +
-            info.getServiceName() + "\n" +
-            currentTimeStamp + "\n" +
-            packageName + "\n" +
-            BuildConfig.VERSION_NAME + "\n" +
-            osString
-
-        binding.errorInfosView.text = text
+    private fun addRow(@StringRes label: Int, value: String) {
+        val row = VetroErrorRowBinding.inflate(layoutInflater, binding.errorInfoRows, true)
+        row.errorRowLabel.setText(label)
+        row.errorRowValue.text = value
     }
 
     private fun buildJson(): String {
@@ -258,13 +267,6 @@ class ErrorActivity : AppCompatActivity() {
             Log.e(TAG, "Error while erroring: Could not build markdown", exception)
             return ""
         }
-    }
-
-    private fun addGuruMeditation() {
-        // just an easter egg
-        var text = binding.errorSorryView.text.toString()
-        text += "\n" + getString(R.string.guru_meditation)
-        binding.errorSorryView.text = text
     }
 
     companion object {

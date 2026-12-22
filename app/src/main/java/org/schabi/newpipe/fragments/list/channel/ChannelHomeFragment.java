@@ -285,11 +285,11 @@ public class ChannelHomeFragment extends BaseFragment {
         final View view = LayoutInflater.from(requireContext())
                 .inflate(R.layout.vetro_shelf_featured, parent, false);
         bindVideo(view, item);
-        // come su YouTube: a tutta larghezza (angoli dritti), 16:9, foto del canale a sinistra
+        // 16:9 staccato dai bordi e arrotondato come nella Home, foto del canale a sinistra
         final View thumb = view.findViewById(R.id.shelfThumb);
-        thumb.setClipToOutline(false);
-        thumb.getLayoutParams().height =
-                getResources().getDisplayMetrics().widthPixels * 9 / 16;
+        VetroRound.apply(thumb, 14);
+        thumb.getLayoutParams().height = (getResources().getDisplayMetrics().widthPixels
+                - 2 * org.schabi.newpipe.util.DeviceUtils.dpToPx(12, requireContext())) * 9 / 16;
         view.findViewById(R.id.shelfBadge).setVisibility(View.GONE);
         final ImageView avatar = view.findViewById(R.id.shelfAvatar);
         if (channel != null && !channel.getAvatars().isEmpty()) {

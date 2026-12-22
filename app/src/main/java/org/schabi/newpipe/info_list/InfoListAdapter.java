@@ -31,7 +31,9 @@ import org.schabi.newpipe.info_list.holder.StreamCardInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamGridInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamInfoItemHolder;
 import org.schabi.newpipe.info_list.holder.StreamMiniInfoItemHolder;
+import org.schabi.newpipe.info_list.holder.StreamShortInfoItemHolder;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
+import org.schabi.newpipe.util.VetroShorts;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.OnClickGesture;
 
@@ -81,6 +83,9 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
     private static final int COMMENT_HOLDER_TYPE = 0x400;
     /** Fila di Shorts in mezzo alla Home (VetroShortsShelf). */
     private static final int SHORTS_SHELF_TYPE = 0x500;
+    /** Uno Short da solo: riga in mezzo ai video, o cella della scheda Shorts. */
+    private static final int SHORT_HOLDER_TYPE = 0x501;
+    private static final int GRID_SHORT_HOLDER_TYPE = 0x502;
 
     private final LayoutInflater layoutInflater;
     private final InfoItemBuilder infoItemBuilder;
@@ -89,6 +94,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
 
     private boolean useMiniVariant = false;
     private boolean showFooter = false;
+    private boolean shortsGrid = false;
 
     private ItemViewMode itemMode = ItemViewMode.LIST;
 
@@ -121,6 +127,13 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         this.useMiniVariant = useMiniVariant;
     }
 
+    /**
+     * @param shortsGrid true se l'elenco è la scheda Shorts di un canale (due per riga, verticali)
+     */
+    public void setShortsGrid(final boolean shortsGrid) {
+        this.shortsGrid = shortsGrid;
+    }
+
     public void setItemViewMode(final ItemViewMode itemViewMode) {
         this.itemMode = itemViewMode;
     }
@@ -134,6 +147,7 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                     + infoItemList.size() + ", data.size() = " + data.size());
         }
 
+        VetroShorts.remember(data);
         final int offsetStart = sizeConsideringHeaderOffset();
         infoItemList.addAll(data);
 
@@ -244,6 +258,12 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
         }
         switch (item.getInfoType()) {
             case STREAM:
+                if (shortsGrid) {
+                    return GRID_SHORT_HOLDER_TYPE;
+                } else if (itemMode != ItemViewMode.GRID && item instanceof StreamInfoItem
+                        && VetroShorts.isShort((StreamInfoItem) item)) {
+                    return SHORT_HOLDER_TYPE;
+                }
                 if (itemMode == ItemViewMode.CARD) {
                     return CARD_STREAM_HOLDER_TYPE;
                 } else if (itemMode == ItemViewMode.GRID) {
@@ -325,6 +345,10 @@ public class InfoListAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolde
                 return new PlaylistCardInfoItemHolder(infoItemBuilder, parent);
             case COMMENT_HOLDER_TYPE:
                 return new CommentInfoItemHolder(infoItemBuilder, parent);
+            case SHORT_HOLDER_TYPE:
+                return new StreamShortInfoItemHolder(infoItemBuilder, parent, false);
+            case GRID_SHORT_HOLDER_TYPE:
+                return new StreamShortInfoItemHolder(infoItemBuilder, parent, true);
             case SHORTS_SHELF_TYPE:
                 return new VetroShortsShelf.Holder(parent);
             default:

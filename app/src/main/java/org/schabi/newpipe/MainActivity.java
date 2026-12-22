@@ -88,6 +88,7 @@ import org.schabi.newpipe.settings.UpdateSettingsFragment;
 import org.schabi.newpipe.settings.tabs.Tab;
 import org.schabi.newpipe.settings.tabs.TabsManager;
 import org.schabi.newpipe.settings.migration.MigrationManager;
+import org.schabi.newpipe.util.VetroBars;
 import org.schabi.newpipe.util.VetroForeground;
 import org.schabi.newpipe.util.Constants;
 import org.schabi.newpipe.util.DeviceUtils;
@@ -117,6 +118,8 @@ public class MainActivity extends AppCompatActivity {
     public static final boolean DEBUG = !BuildConfig.BUILD_TYPE.equals("release");
 
     private ActivityMainBinding mainBinding;
+    /** Lo spazio del mini-player in fondo alle liste delle pagine diverse dalla Home. */
+    private int miniPlayerSpace = 0;
     private DrawerHeaderBinding drawerHeaderBinding;
     private DrawerLayoutBinding drawerLayoutBinding;
     @Nullable
@@ -146,6 +149,29 @@ public class MainActivity extends AppCompatActivity {
     /*//////////////////////////////////////////////////////////////////////////
     // Activity's LifeCycle
     //////////////////////////////////////////////////////////////////////////*/
+
+    // pagine aperte sopra la Home (che lo spazio per il mini-player se lo gestisce da sola)
+    private static boolean isInOtherPage(@NonNull final Fragment fragment) {
+        Fragment page = fragment;
+        while (page.getParentFragment() != null) {
+            page = page.getParentFragment();
+        }
+        return page.getId() == R.id.fragment_holder && !(page instanceof MainFragment);
+    }
+
+    /**
+     * Nelle pagine diverse dalla Home le liste scorrono dietro al mini-player sospeso; in fondo
+     * lasciano il suo spazio, così l'ultimo elemento si può portare sopra di lui.
+     *
+     * @param space lo spazio in pixel, 0 se il mini-player non c'è
+     */
+    public void setMiniPlayerSpace(final int space) {
+        miniPlayerSpace = space;
+        final Fragment page = getSupportFragmentManager().findFragmentById(R.id.fragment_holder);
+        if (page != null && page.getView() != null && isInOtherPage(page)) {
+            VetroBars.setListsBottomSpace(page.getView(), space);
+        }
+    }
 
     @Override
     protected void onCreate(final Bundle savedInstanceState) {
@@ -196,6 +222,10 @@ public class MainActivity extends AppCompatActivity {
                                                       @NonNull final View v,
                                                       @Nullable final Bundle savedInstanceState) {
                         VetroListAnimator.attachToLists(v);
+                        // le schede (es. quelle di un canale) si creano anche dopo la pagina
+                        if (miniPlayerSpace > 0 && isInOtherPage(f)) {
+                            VetroBars.setListsBottomSpace(v, miniPlayerSpace);
+                        }
                     }
                 }, true);
 

@@ -23,13 +23,16 @@ import org.schabi.newpipe.extractor.stream.StreamType.VIDEO_STREAM
 import org.schabi.newpipe.util.Localization
 import org.schabi.newpipe.util.RestrictedVideos
 import org.schabi.newpipe.util.StreamTypeUtil
+import org.schabi.newpipe.util.VetroRound
+import org.schabi.newpipe.util.VetroShorts
 import org.schabi.newpipe.util.image.CoilHelper
 
 data class StreamItem(
     val streamWithState: StreamWithState,
     var itemVersion: ItemVersion = ItemVersion.NORMAL,
     private val restricted: String? =
-        RestrictedVideos.known(App.instance, streamWithState.stream.url)
+        RestrictedVideos.known(App.instance, streamWithState.stream.url),
+    private val isShort: Boolean = VetroShorts.isShort(streamWithState.stream.url)
 ) : BindableItem<ListStreamItemBinding>() {
     companion object {
         const val UPDATE_RELATIVE_TIME = 1
@@ -49,13 +52,15 @@ data class StreamItem(
     enum class ItemVersion { NORMAL, MINI, GRID, CARD }
 
     override fun getLayout(): Int = when (itemVersion) {
-        ItemVersion.NORMAL -> R.layout.list_stream_item
-        ItemVersion.MINI -> R.layout.list_stream_mini_item
         ItemVersion.GRID -> R.layout.list_stream_grid_item
-        ItemVersion.CARD -> R.layout.list_stream_card_item
+        ItemVersion.MINI -> R.layout.list_stream_mini_item
+        ItemVersion.NORMAL -> if (isShort) R.layout.list_stream_short_item else R.layout.list_stream_item
+        ItemVersion.CARD -> if (isShort) R.layout.list_stream_short_item else R.layout.list_stream_card_item
     }
 
-    override fun initializeViewBinding(view: View) = ListStreamItemBinding.bind(view)
+    override fun initializeViewBinding(view: View) = ListStreamItemBinding.bind(view).also {
+        VetroRound.apply(it.itemThumbnailView, if (itemVersion == ItemVersion.CARD) 14 else 12)
+    }
 
     override fun bind(viewBinding: ListStreamItemBinding, position: Int, payloads: MutableList<Any>) {
         if (payloads.contains(UPDATE_RELATIVE_TIME)) {

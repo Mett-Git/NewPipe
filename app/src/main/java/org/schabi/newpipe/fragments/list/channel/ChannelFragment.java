@@ -86,6 +86,8 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
     private ChannelInfo currentInfo;
     private Disposable currentWorker;
     private final CompositeDisposable disposables = new CompositeDisposable();
+    private String description = "";
+    private boolean descriptionOpen = false;
     private Disposable subscribeButtonMonitor;
     private SubscriptionManager subscriptionManager;
     private int lastTab;
@@ -201,9 +203,9 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
 
         setTitle(name);
         binding.channelTitleView.setText(name);
-        // copertina arrotondata come su YouTube; la riga della descrizione apre Informazioni
+        // copertina arrotondata come su YouTube; la descrizione si apre lì sotto
         org.schabi.newpipe.util.VetroRound.apply(binding.channelBannerImage, 12);
-        binding.channelDescriptionRow.setOnClickListener(v -> selectChannelTab("about"));
+        binding.channelDescriptionRow.setOnClickListener(v -> showDescription(!descriptionOpen));
         if (!ImageStrategy.shouldLoadImages()) {
             // do not waste space for the banner if it is not going to be loaded
             binding.channelBannerImage.setImageDrawable(null);
@@ -597,6 +599,15 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
     }
 
 
+    // chiusa: una riga sola; aperta: tutta la descrizione, lì dov'è
+    private void showDescription(final boolean open) {
+        descriptionOpen = open;
+        binding.channelDescriptionLine.setSingleLine(!open);
+        binding.channelDescriptionLine.setText(open
+                ? description : description.replace('\n', ' '));
+        binding.channelDescriptionMore.setText(open ? R.string.vt_less : R.string.vt_more);
+    }
+
     /*//////////////////////////////////////////////////////////////////////////
     // Contract
     //////////////////////////////////////////////////////////////////////////*/
@@ -668,9 +679,8 @@ public class ChannelFragment extends BaseStateFragment<ChannelInfo>
         } else {
             binding.channelSubscriberView.setText(R.string.subscribers_count_not_available);
         }
-        final String description = result.getDescription() == null
-                ? "" : result.getDescription().replace('\n', ' ').trim();
-        binding.channelDescriptionLine.setText(description);
+        description = result.getDescription() == null ? "" : result.getDescription().trim();
+        showDescription(descriptionOpen);
         binding.channelDescriptionRow.setVisibility(description.isEmpty()
                 ? View.GONE : View.VISIBLE);
 

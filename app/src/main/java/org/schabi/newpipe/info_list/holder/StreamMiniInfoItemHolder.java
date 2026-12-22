@@ -18,6 +18,7 @@ import org.schabi.newpipe.util.RestrictedVideos;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.StreamTypeUtil;
+import org.schabi.newpipe.util.VetroRound;
 import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
@@ -41,6 +42,7 @@ public class StreamMiniInfoItemHolder extends InfoItemHolder {
         itemDurationView = itemView.findViewById(R.id.itemDurationView);
         itemRestrictedView = itemView.findViewById(R.id.itemRestrictedView);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        VetroRound.apply(itemThumbnailView, 12);
     }
 
     public StreamMiniInfoItemHolder(final InfoItemBuilder infoItemBuilder, final ViewGroup parent) {
