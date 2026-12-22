@@ -1083,6 +1083,7 @@ public final class VideoDetailFragment
                         }
 
                         if (playOnceLoaded) {
+                            autoPlayEnabled = true;
                             openVideoPlayer(false);
                         } else if (isAutoplayEnabled() || forceFullscreen) {
                             openVideoPlayerAutoFullscreen();

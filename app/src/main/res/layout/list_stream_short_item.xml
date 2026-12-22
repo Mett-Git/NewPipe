@@ -63,6 +63,18 @@
         app:layout_constraintEnd_toEndOf="@id/itemThumbnailView"
         tools:text="0:42" />
 
+    <!-- solo nelle playlist: per riordinare -->
+    <ImageView
+        android:id="@+id/itemHandle"
+        android:layout_width="44dp"
+        android:layout_height="48dp"
+        android:contentDescription="@string/detail_drag_description"
+        android:scaleType="center"
+        android:src="@drawable/ic_drag_handle"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <org.schabi.newpipe.views.NewPipeTextView
         android:id="@+id/itemVideoTitleView"
         android:layout_width="0dp"
@@ -74,7 +86,7 @@
         android:layout_marginTop="6dp"
         android:maxLines="4"
         android:textSize="14.5sp"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@id/itemHandle"
         app:layout_constraintStart_toEndOf="@id/itemThumbnailView"
         app:layout_constraintTop_toTopOf="@id/itemThumbnailView"
         tools:text="Lorem ipsum dolor sit amet" />

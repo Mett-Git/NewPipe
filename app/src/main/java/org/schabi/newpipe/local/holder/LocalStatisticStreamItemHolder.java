@@ -18,6 +18,7 @@ import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.RestrictedVideos;
 import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.util.VetroRound;
 import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
@@ -59,8 +60,8 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         this(itemBuilder, R.layout.list_stream_item, parent);
     }
 
-    LocalStatisticStreamItemHolder(final LocalItemBuilder infoItemBuilder, final int layoutId,
-                                   final ViewGroup parent) {
+    public LocalStatisticStreamItemHolder(final LocalItemBuilder infoItemBuilder,
+                                          final int layoutId, final ViewGroup parent) {
         super(infoItemBuilder, layoutId, parent);
 
         itemThumbnailView = itemView.findViewById(R.id.itemThumbnailView);
@@ -70,6 +71,7 @@ public class LocalStatisticStreamItemHolder extends LocalItemHolder {
         itemRestrictedView = itemView.findViewById(R.id.itemRestrictedView);
         itemAdditionalDetails = itemView.findViewById(R.id.itemAdditionalDetails);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        VetroRound.apply(itemThumbnailView, 12);
     }
 
     private String getStreamInfoDetailLine(final StreamStatisticsEntry entry,

@@ -18,6 +18,7 @@ import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.RestrictedVideos;
 import org.schabi.newpipe.util.ServiceHelper;
+import org.schabi.newpipe.util.VetroRound;
 import org.schabi.newpipe.util.image.CoilHelper;
 import org.schabi.newpipe.views.AnimatedProgressBar;
 
@@ -33,8 +34,8 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
     private final View itemHandleView;
     private final AnimatedProgressBar itemProgressView;
 
-    LocalPlaylistStreamItemHolder(final LocalItemBuilder infoItemBuilder, final int layoutId,
-                                  final ViewGroup parent) {
+    public LocalPlaylistStreamItemHolder(final LocalItemBuilder infoItemBuilder,
+                                         final int layoutId, final ViewGroup parent) {
         super(infoItemBuilder, layoutId, parent);
 
         itemThumbnailView = itemView.findViewById(R.id.itemThumbnailView);
@@ -44,6 +45,13 @@ public class LocalPlaylistStreamItemHolder extends LocalItemHolder {
         itemRestrictedView = itemView.findViewById(R.id.itemRestrictedView);
         itemHandleView = itemView.findViewById(R.id.itemHandle);
         itemProgressView = itemView.findViewById(R.id.itemProgressView);
+        VetroRound.apply(itemThumbnailView, 12);
+        if (layoutId == R.layout.list_stream_short_item) {
+            // la riga degli Shorts è la stessa ovunque: qui si può riordinare, e il canale è
+            // già nei dettagli
+            itemHandleView.setVisibility(View.VISIBLE);
+            itemView.findViewById(R.id.itemUploaderView).setVisibility(View.GONE);
+        }
     }
 
     public LocalPlaylistStreamItemHolder(final LocalItemBuilder infoItemBuilder,

@@ -54,6 +54,7 @@ import org.schabi.newpipe.fragments.list.playlist.PlaylistControlViewHolder;
 import org.schabi.newpipe.info_list.dialog.InfoItemDialog;
 import org.schabi.newpipe.info_list.dialog.StreamDialogDefaultEntry;
 import org.schabi.newpipe.local.BaseLocalListFragment;
+import org.schabi.newpipe.local.holder.LocalPlaylistStreamItemHolder;
 import org.schabi.newpipe.player.playqueue.PlayQueue;
 import org.schabi.newpipe.player.playqueue.SinglePlayQueue;
 import org.schabi.newpipe.util.DeviceUtils;
@@ -651,7 +652,9 @@ public class LocalPlaylistFragment extends BaseLocalListFragment<List<PlaylistSt
             public boolean onMove(@NonNull final RecyclerView recyclerView,
                                   @NonNull final RecyclerView.ViewHolder source,
                                   @NonNull final RecyclerView.ViewHolder target) {
-                if (source.getItemViewType() != target.getItemViewType()
+                // Shorts e video normali hanno righe diverse, ma si scambiano di posto lo stesso
+                if (!(source instanceof LocalPlaylistStreamItemHolder)
+                        || !(target instanceof LocalPlaylistStreamItemHolder)
                         || itemListAdapter == null) {
                     return false;
                 }

@@ -10,7 +10,10 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.schabi.newpipe.R;
 import org.schabi.newpipe.database.LocalItem;
+import org.schabi.newpipe.database.playlist.PlaylistStreamEntry;
+import org.schabi.newpipe.database.stream.StreamStatisticsEntry;
 import org.schabi.newpipe.database.stream.model.StreamStateEntity;
 import org.schabi.newpipe.info_list.ItemViewMode;
 import org.schabi.newpipe.local.history.HistoryRecordManager;
@@ -32,6 +35,7 @@ import org.schabi.newpipe.local.holder.RemotePlaylistItemHolder;
 import org.schabi.newpipe.util.FallbackViewHolder;
 import org.schabi.newpipe.util.Localization;
 import org.schabi.newpipe.util.OnClickGesture;
+import org.schabi.newpipe.util.VetroShorts;
 
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -72,6 +76,8 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
     private static final int STREAM_STATISTICS_CARD_HOLDER_TYPE = 0x1003;
     private static final int STREAM_PLAYLIST_GRID_HOLDER_TYPE = 0x1004;
     private static final int STREAM_PLAYLIST_CARD_HOLDER_TYPE = 0x1005;
+    private static final int STREAM_STATISTICS_SHORT_HOLDER_TYPE = 0x1006;
+    private static final int STREAM_PLAYLIST_SHORT_HOLDER_TYPE = 0x1007;
 
     private static final int LOCAL_PLAYLIST_HOLDER_TYPE = 0x2000;
     private static final int LOCAL_PLAYLIST_GRID_HOLDER_TYPE = 0x2001;
@@ -296,7 +302,10 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
                     return REMOTE_PLAYLIST_HOLDER_TYPE;
                 }
             case PLAYLIST_STREAM_ITEM:
-                if (itemViewMode == ItemViewMode.CARD) {
+                if (itemViewMode != ItemViewMode.GRID && VetroShorts.isShort(
+                        ((PlaylistStreamEntry) item).getStreamEntity().getUrl())) {
+                    return STREAM_PLAYLIST_SHORT_HOLDER_TYPE;
+                } else if (itemViewMode == ItemViewMode.CARD) {
                     return STREAM_PLAYLIST_CARD_HOLDER_TYPE;
                 } else if (itemViewMode == ItemViewMode.GRID) {
                     return STREAM_PLAYLIST_GRID_HOLDER_TYPE;
@@ -304,7 +313,10 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
                     return STREAM_PLAYLIST_HOLDER_TYPE;
                 }
             case STATISTIC_STREAM_ITEM:
-                if (itemViewMode == ItemViewMode.CARD) {
+                if (itemViewMode != ItemViewMode.GRID && VetroShorts.isShort(
+                        ((StreamStatisticsEntry) item).getStreamEntity().getUrl())) {
+                    return STREAM_STATISTICS_SHORT_HOLDER_TYPE;
+                } else if (itemViewMode == ItemViewMode.CARD) {
                     return STREAM_STATISTICS_CARD_HOLDER_TYPE;
                 } else if (itemViewMode == ItemViewMode.GRID) {
                     return STREAM_STATISTICS_GRID_HOLDER_TYPE;
@@ -353,6 +365,12 @@ public class LocalItemListAdapter extends RecyclerView.Adapter<RecyclerView.View
                 return new LocalPlaylistStreamGridItemHolder(localItemBuilder, parent);
             case STREAM_PLAYLIST_CARD_HOLDER_TYPE:
                 return new LocalPlaylistStreamCardItemHolder(localItemBuilder, parent);
+            case STREAM_PLAYLIST_SHORT_HOLDER_TYPE:
+                return new LocalPlaylistStreamItemHolder(localItemBuilder,
+                        R.layout.list_stream_short_item, parent);
+            case STREAM_STATISTICS_SHORT_HOLDER_TYPE:
+                return new LocalStatisticStreamItemHolder(localItemBuilder,
+                        R.layout.list_stream_short_item, parent);
             case STREAM_STATISTICS_HOLDER_TYPE:
                 return new LocalStatisticStreamItemHolder(localItemBuilder, parent);
             case STREAM_STATISTICS_GRID_HOLDER_TYPE:

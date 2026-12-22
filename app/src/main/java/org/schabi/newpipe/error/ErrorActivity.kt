@@ -180,7 +180,10 @@ class ErrorActivity : AppCompatActivity() {
         val language = Locale.forLanguageTag(contentLanguageString).getDisplayLanguage(locale)
         val country = Locale.Builder().setRegion(contentCountryString).build()
             .getDisplayCountry(locale)
-        addRow(R.string.vt_err_row_language, "$language, $country")
+        addRow(
+            R.string.vt_err_row_language,
+            listOf(language, country).filter { it.isNotBlank() }.joinToString(", ")
+        )
     }
 
     private fun addRow(@StringRes label: Int, value: String) {

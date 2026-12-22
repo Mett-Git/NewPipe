@@ -38,6 +38,6 @@ public class AcraReportSender implements ReportSender {
                 UserAction.UI_ERROR,
                 "ACRA report",
                 null,
-                R.string.app_ui_crash));
+                R.string.vt_msg_crash));
     }
 }
