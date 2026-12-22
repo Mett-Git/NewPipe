@@ -80,6 +80,7 @@ import com.google.android.exoplayer2.text.CueGroup;
 import com.google.android.exoplayer2.trackselection.DefaultTrackSelector;
 import com.google.android.exoplayer2.trackselection.MappingTrackSelector;
 import com.google.android.exoplayer2.upstream.DefaultBandwidthMeter;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
 import com.google.android.exoplayer2.video.VideoSize;
 
 import org.schabi.newpipe.MainActivity;
@@ -121,6 +122,7 @@ import org.schabi.newpipe.player.ui.PopupPlayerUi;
 import org.schabi.newpipe.player.ui.VideoPlayerUi;
 import org.schabi.newpipe.util.DependentPreferenceHelper;
 import org.schabi.newpipe.util.ExtractorHelper;
+import org.schabi.newpipe.util.InfoCache;
 import org.schabi.newpipe.util.ListHelper;
 import org.schabi.newpipe.util.NavigationHelper;
 import org.schabi.newpipe.util.SerializedCache;
@@ -238,6 +240,14 @@ public final class Player implements PlaybackListener, Listener {
      */
     private boolean isAudioOnly = false;
     private boolean isPrepared = false;
+
+    // indirizzi rifiutati da YouTube (403): quante volte di fila ne e' stato chiesto uno nuovo
+    private static final int MAX_REFUSED_RETRIES = 3;
+    private static final long REFUSED_PROGRESS_MILLIS = 10_000;
+    @Nullable
+    private String refusedUrl = null;
+    private long refusedPosition = 0;
+    private int refusedRetries = 0;
 
     /*//////////////////////////////////////////////////////////////////////////
     // UIs, listeners and disposables
@@ -1554,6 +1564,11 @@ public final class Player implements PlaybackListener, Listener {
         Log.e(TAG, "ExoPlayer - onPlayerError() called with:", error);
 
         saveStreamProgressState();
+
+        if (retryWithNewAddress(error)) {
+            return;
+        }
+
         boolean isCatchableException = false;
 
         switch (error.errorCode) {
@@ -1602,6 +1617,55 @@ public final class Player implements PlaybackListener, Listener {
         if (fragmentListener != null) {
             fragmentListener.onPlayerError(error, isCatchableException);
         }
+    }
+
+    /**
+     * YouTube puo' rifiutare (403) l'indirizzo di un video anche a meta' riproduzione. Quello in
+     * memoria resterebbe rifiutato, quindi se ne chiede uno nuovo e si riparte dallo stesso punto.
+     *
+     * @param error l'errore del lettore
+     * @return se la riproduzione sta ripartendo, e quindi l'errore non va mostrato
+     */
+    private boolean retryWithNewAddress(@NonNull final PlaybackException error) {
+        if (error.errorCode != ERROR_CODE_IO_BAD_HTTP_STATUS || exoPlayerIsNull()
+                || playQueue == null || !isRefusedAddress(error)) {
+            return false;
+        }
+        final PlayQueueItem item = playQueue.getItem();
+        if (item == null || item.getServiceId() != YouTube.getServiceId()) {
+            return false;
+        }
+
+        final long position = Math.max(0, simpleExoPlayer.getCurrentPosition());
+        if (!item.getUrl().equals(refusedUrl)
+                || Math.abs(position - refusedPosition) > REFUSED_PROGRESS_MILLIS) {
+            refusedRetries = 0;
+        }
+        refusedUrl = item.getUrl();
+        refusedPosition = position;
+        if (refusedRetries >= MAX_REFUSED_RETRIES) {
+            refusedRetries = 0;
+            return false;
+        }
+        refusedRetries++;
+        Log.w(TAG, "Indirizzo rifiutato a " + position + " ms, ne chiedo uno nuovo (tentativo "
+                + refusedRetries + ")");
+
+        InfoCache.getInstance().removeInfo(item.getServiceId(), item.getUrl(),
+                InfoCache.Type.STREAM);
+        setRecovery(playQueue.getIndex(), position);
+        onBuffering();
+        reloadPlayQueueManager();
+        return true;
+    }
+
+    private static boolean isRefusedAddress(@NonNull final PlaybackException error) {
+        for (Throwable cause = error.getCause(); cause != null; cause = cause.getCause()) {
+            if (cause instanceof HttpDataSource.InvalidResponseCodeException) {
+                return ((HttpDataSource.InvalidResponseCodeException) cause).responseCode == 403;
+            }
+        }
+        return false;
     }
 
     private void createErrorNotification(@NonNull final PlaybackException error) {
